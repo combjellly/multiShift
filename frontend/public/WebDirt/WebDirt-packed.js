@@ -157,6 +157,19 @@
         let e = Math.abs(this.msg.speed)
           , t = (this.msg.end - this.msg.begin) * this.source.buffer.duration / e
           , s = this.msg.begin * this.source.buffer.duration;
+        if (typeof this.msg.duration === 'number' && this.msg.duration > 0) {
+            t = Math.min(t, this.msg.duration);
+            if (this.gain1 && this.gain2) {
+                const stopTime = this.when + t;
+                const fadeDur = Math.min(0.015, t * 0.2);
+                try {
+                    this.gain1.gain.setValueAtTime(this.gain1.gain.value, Math.max(this.when, stopTime - fadeDur));
+                    this.gain1.gain.linearRampToValueAtTime(0, stopTime);
+                    this.gain2.gain.setValueAtTime(this.gain2.gain.value, Math.max(this.when, stopTime - fadeDur));
+                    this.gain2.gain.linearRampToValueAtTime(0, stopTime);
+                } catch (err) {}
+            }
+        }
         this.source.start(this.when, s, t)
     }
     ,

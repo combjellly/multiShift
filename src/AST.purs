@@ -28,7 +28,7 @@ data Action = Play String NumExpression PlayParams
 data Chop = Chop NumExpression NumExpression
 
 -- Should Gain come before Note in parse? What may the priority be)
-type PlayParams = {gain :: NumExpression, note :: NumExpression, pan :: NumExpression, cut :: NumExpression, chop :: Maybe Chop}
+type PlayParams = {gain :: NumExpression, note :: NumExpression, pan :: NumExpression, duration :: NumExpression, chop :: Maybe Chop}
 type MidiParams = {note :: NumExpression, velocity :: NumExpression, duration :: NumExpression}
 
 
@@ -59,7 +59,7 @@ instance showChop :: Show Chop where
     show (Chop d p) = "chop.[" <> show d <> "," <> show p <> "]"
 
 instance showAction :: Show Action where
-    show (Play x n i) = "play.(" <> show x <> ") :"<> show n <> "[" <> show i.gain <> "," <> show i.note <> "," <> show i.pan <> "," <> show i.cut <> "]" <> case i.chop of
+    show (Play x n i) = "play.(" <> show x <> ") :"<> show n <> "[" <> show i.gain <> "," <> show i.note <> "," <> show i.pan <> "," <> show i.duration <> "]" <> case i.chop of
         Just c -> " " <> show c
         Nothing -> ""
     show (MidiPlay x i) = "midi:"<> show x <> "[" <> show i <> "]"

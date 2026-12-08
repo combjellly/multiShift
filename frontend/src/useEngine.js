@@ -72,6 +72,7 @@ export function useEngine() {
           pan: msg.pan !== undefined ? msg.pan : 0.5,
           begin: msg.begin !== undefined ? msg.begin : 0,
           end: msg.end !== undefined ? msg.end : 1,
+          duration: msg.duration !== undefined ? msg.duration : 0,
           whenPosix: msg.whenPosix,
           latency: latency !== undefined ? latency : (wd.latency || 0.4),
           ac: wd.ac,
@@ -87,10 +88,11 @@ export function useEngine() {
       se.onPlay = function(msg) {
         dispatchVisualEvent({
           s: "synth",
-          n: 0,
+          n: msg.preset !== undefined ? msg.preset : 0,
           note: msg.note !== undefined ? msg.note : 60,
           gain: msg.gain !== undefined ? msg.gain : 1,
-          pan: 0.5,
+          pan: msg.pan !== undefined ? msg.pan : 0.5,
+          duration: msg.duration !== undefined ? msg.duration : 0.5,
           whenPosix: msg.whenPosix,
           latency: 0.4,
           ac: se.audioContext,

@@ -151,7 +151,7 @@ playAction = do
   x <- identifier -- :: P String
   i <- sampleNumber
   chop <- chopParser
-  pure $ Play x i { gain : Constant 80.0, note :Constant  0.0, pan:Constant 50.0, cut: Constant 0.0, chop: chop}
+  pure $ Play x i { gain : Constant 80.0, note :Constant  0.0, pan:Constant 50.0, duration: Constant 0.0, chop: chop}
 
 sampleNumber :: P NumExpression
 sampleNumber = choice [
@@ -179,7 +179,7 @@ playActionGain = do
   g <- variableTask
   reservedOp "]"
   chop <- chopParser
-  pure $ Play x i { gain :g, note :Constant  0.0, pan:Constant 50.0 , cut: Constant 0.0, chop: chop}
+  pure $ Play x i { gain :g, note :Constant  0.0, pan:Constant 50.0 , duration: Constant 0.0, chop: chop}
 
 
 playActionNote :: P Action
@@ -194,7 +194,7 @@ playActionNote = do
   n <- variableTask
   reservedOp "]"
   chop <- chopParser
-  pure $ Play x i {gain :g, note :n, pan:Constant 50.0 , cut: Constant 0.0, chop: chop}
+  pure $ Play x i {gain :g, note :n, pan:Constant 50.0 , duration: Constant 0.0, chop: chop}
 
 
 playActionPan :: P Action
@@ -211,11 +211,11 @@ playActionPan = do
   p <- variableTask
   reservedOp "]"
   chop <- chopParser
-  pure $ Play x i {gain :g, note :n, pan:p, cut: Constant 0.0, chop: chop}
+  pure $ Play x i {gain :g, note :n, pan:p, duration: Constant 0.0, chop: chop}
 
 
-playActionCut :: P Action
-playActionCut = do
+playActionDuration :: P Action
+playActionDuration = do
   reserved "play"
   reservedOp "."
   x <- identifier
@@ -227,10 +227,13 @@ playActionCut = do
   reservedOp ","
   p <- variableTask
   reservedOp ","
-  c <- variableTask
+  d <- variableTask
   reservedOp "]"
   chop <- chopParser
-  pure $ Play x i {gain :g, note :n, pan:p, cut:c, chop: chop}
+  pure $ Play x i {gain :g, note :n, pan:p, duration:d, chop: chop}
+
+playActionCut :: P Action
+playActionCut = playActionDuration
 
 
 variableAction :: P Action

@@ -34,6 +34,8 @@ import Data.Number(remainder)
 import Debug
 
 
+type LoopPhase = { lastBeat :: Number, lastPeriod :: Number }
+
 type EngineRecord = 
   {
     programRef :: Ref Program
@@ -43,7 +45,7 @@ type EngineRecord =
   , variables :: Ref (Map.Map String Number)
   , originalVariables :: Ref (Map.Map String Number)
   , sequences :: Ref (Map.Map String (List Number))
-  , loopPhases :: Ref (Map.Map Int Number)
+  , loopPhases :: Ref (Map.Map Int LoopPhase)
   }
 
 main :: Effect Unit 
@@ -59,7 +61,7 @@ launch = do
   tempo <- new $ launchDateTime 
   wStart <- new $ launchDateTime
   wEnd <- new $ launchDateTime
-  programRef <- new $ LoopElement (Loop (Constant 2.0) (Play "dogTest...woof?" (Constant 3.0) ({gain :Constant 50.0,note :Constant  0.0, pan : Constant 50.0, cut : Constant 0.0, chop: Nothing}):Nil)):Nil
+  programRef <- new $ LoopElement (Loop (Constant 2.0) (Play "dogTest...woof?" (Constant 3.0) ({gain :Constant 50.0,note :Constant  0.0, pan : Constant 50.0, duration : Constant 0.0, chop: Nothing}):Nil)):Nil
   variables <- new $ Map.singleton "default" 0.0
   originalVariables <- new $ Map.singleton "default" 0.0
   sequences <- new $ Map.singleton "default" Nil
@@ -227,37 +229,28 @@ getLoopTimes er wStart wEnd varMap seqMap (Tuple loopId (Loop n la)) = do
     let l = Tuple loopId (Loop n la)
         newN = resolveExpression n varMap seqMap
         safeN = limitLoopTime newN   
-        eps = 0.0000001
-        startAnchor = case Map.lookup loopId phasesMap of
-          Just pb -> if pb >= (wEnd - eps) || pb < (wStart - 100.0) then
-                       let k0 = toNumber $ floor ((wStart - eps) / safeN)
-                       in k0 * safeN
-                     else
-                       pb
-          Nothing ->
-            let k0 = toNumber $ floor ((wStart - eps) / safeN)
-            in k0 * safeN
-        delta = wStart - startAnchor
-        alignedStart = if delta > safeN then
-            let jumps = toNumber $ floor ((delta - eps) / safeN)
-            in startAnchor + (safeN * jumps)
-          else
-            startAnchor
-        Tuple finalAnchor xs = collectBeats alignedStart safeN wStart wEnd Nil
-    write (Map.insert loopId finalAnchor phasesMap) er.loopPhases
-    pure $ map (Tuple l) xs
+        rawBeats = cycleIntervalList wStart wEnd safeN
+        Tuple lastB lastP = case Map.lookup loopId phasesMap of
+          Just phase -> Tuple phase.lastBeat phase.lastPeriod
+          Nothing -> Tuple (-999999.0) safeN
+        validBeats = filterValidBeats lastB lastP safeN rawBeats
+    case last validBeats of
+      Just latestBeat ->
+        write (Map.insert loopId { lastBeat: latestBeat, lastPeriod: safeN } phasesMap) er.loopPhases
+      Nothing -> pure unit
+    pure $ map (Tuple l) validBeats
 
-collectBeats :: Number -> Number -> Number -> Number -> List Number -> Tuple Number (List Number)
-collectBeats anchor step wStart wEnd acc =
-  let nextCandidate = anchor + step
-      eps = 0.0000001
-  in if nextCandidate < (wEnd - eps) then
-       if nextCandidate >= (wStart - eps) then
-         collectBeats nextCandidate step wStart wEnd (nextCandidate : acc)
-       else
-         collectBeats nextCandidate step wStart wEnd acc
-     else
-       Tuple anchor (reverse acc)
+filterValidBeats :: Number -> Number -> Number -> List Number -> List Number
+filterValidBeats lastB lastP currentN raw =
+  let eps = 0.0000001
+      go prevB prevP Nil = Nil
+      go prevB prevP (b : bs) =
+        let minInt = 0.5 * (min prevP currentN) - eps
+        in if (b - prevB) >= minInt then
+             b : go b currentN bs
+           else
+             go prevB prevP bs
+  in go lastB lastP raw
 
 limitLoopTime :: Number -> Number
 limitLoopTime n = do
@@ -381,13 +374,14 @@ performPlay er loopId t nowCycles sample i params = do
 
   let channel = 0.0 -- MIDI channel 
   let v = 0.0 -- MIDI velocity 
-  let d = 0.0 -- MIDI duration?
 
   let sampleNum = resolveExpression i varMap sequenceMap -- sample #
   let n = resolveExpression params.note varMap sequenceMap -- note
   let g = resolveExpression params.gain varMap sequenceMap -- gain
   let p = resolveExpression params.pan varMap sequenceMap -- pitch
-  let c = round (resolveExpression params.cut varMap sequenceMap) -- cut
+  let durMs = resolveExpression params.duration varMap sequenceMap -- duration in ms
+  let d = if durMs > 0.0 then durMs / 1000.0 else 0.0 -- duration in seconds
+  let c = 0 -- cut
   let Tuple begin end = case params.chop of
         Nothing -> Tuple 0.0 1.0
         Just (Chop divsExpr partExpr) ->
@@ -476,20 +470,21 @@ play wd synth es = for_ es \i -> do
   let gainFixed = gainFix (i.gain/100.0) -- webdirt requires that sounds range from 0-2. 1 is normal volume
   let panFixed = panFix (i.pan/100.0) -- 0 left 100 right
   if i.s == "synth" then do
-    SE.playSynth synth { whenPosix: i.whenPosix, note: i.note, gain: gainFixed, duration: 0.5, type: "sine", loopId: i.loopId }
+    let durSec = if i.duration > 0.0 then i.duration else 0.5
+    SE.playSynth synth { whenPosix: i.whenPosix, note: i.note, gain: gainFixed, pan: panFixed, preset: i.n, duration: durSec, type: "sine", loopId: i.loopId }
     pure unit
   else do
     if i.note >= 50.0 then do
       let rNote = 50.0
-      playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:rNote, pan:panFixed, cut:i.cut, begin: i.begin, end: i.end, loopId: i.loopId }
+      playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:rNote, pan:panFixed, cut:i.cut, duration: i.duration, begin: i.begin, end: i.end, loopId: i.loopId }
       pure unit
       else do 
       if i.note <= -50.0 then do
         let rNote = -50.0
-        playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:rNote, pan:panFixed , cut:i.cut, begin: i.begin, end: i.end, loopId: i.loopId }
+        playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:rNote, pan:panFixed , cut:i.cut, duration: i.duration, begin: i.begin, end: i.end, loopId: i.loopId }
         pure unit
       else do 
-        playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:i.note, pan:panFixed , cut:i.cut, begin: i.begin, end: i.end, loopId: i.loopId }
+        playSample wd {s: i.s, n: i.n, whenPosix: i.whenPosix, gain: gainFixed, note:i.note, pan:panFixed , cut:i.cut, duration: i.duration, begin: i.begin, end: i.end, loopId: i.loopId }
         pure unit
 
 --adjusted gain to go to 200!

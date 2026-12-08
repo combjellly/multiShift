@@ -3420,6 +3420,30 @@ var length = /* @__PURE__ */ foldl3(function(acc) {
     return acc + 1 | 0;
   };
 })(0);
+var last = function($copy_v) {
+  var $tco_done = false;
+  var $tco_result;
+  function $tco_loop(v) {
+    if (v instanceof Cons && v.value1 instanceof Nil) {
+      $tco_done = true;
+      return new Just(v.value0);
+    }
+    ;
+    if (v instanceof Cons) {
+      $copy_v = v.value1;
+      return;
+    }
+    ;
+    $tco_done = true;
+    return Nothing.value;
+  }
+  ;
+  while (!$tco_done) {
+    $tco_result = $tco_loop($copy_v);
+  }
+  ;
+  return $tco_result;
+};
 var index = function($copy_v) {
   return function($copy_v1) {
     var $tco_var_v = $copy_v;
@@ -27171,7 +27195,7 @@ var intOrNumber = /* @__PURE__ */ bind6(naturalOrFloat)(function(x) {
     return pure4(new Constant(x.value0));
   }
   ;
-  throw new Error("Failed pattern match at Parser (line 420, column 3 - line 422, column 33): " + [x.constructor.name]);
+  throw new Error("Failed pattern match at Parser (line 423, column 3 - line 425, column 33): " + [x.constructor.name]);
 });
 var identifier = /* @__PURE__ */ function() {
   return tokenParser.identifier;
@@ -27185,7 +27209,7 @@ var additionSubtraction = /* @__PURE__ */ function() {
 var $lazy_negateVariableTask = /* @__PURE__ */ $runtime_lazy7("negateVariableTask", "Parser", function() {
   return bind6(pure4(unit))(function() {
     return discard2(reservedOp("-"))(function() {
-      return bind6($lazy_variableTask(371))(function(i) {
+      return bind6($lazy_variableTask(374))(function(i) {
         return pure4(new Negate(i));
       });
     });
@@ -27194,7 +27218,7 @@ var $lazy_negateVariableTask = /* @__PURE__ */ $runtime_lazy7("negateVariableTas
 var $lazy_sequenceRead = /* @__PURE__ */ $runtime_lazy7("sequenceRead", "Parser", function() {
   return bind6(identifier)(function(xs) {
     return discard2(reservedOp(":"))(function() {
-      return bind6($lazy_variableTask(378))(function(i) {
+      return bind6($lazy_variableTask(381))(function(i) {
         return pure4(new SequenceRead(xs, i));
       });
     });
@@ -27202,25 +27226,25 @@ var $lazy_sequenceRead = /* @__PURE__ */ $runtime_lazy7("sequenceRead", "Parser"
 });
 var $lazy_variableTask = /* @__PURE__ */ $runtime_lazy7("variableTask", "Parser", function() {
   return bind6(pure4(unit))(function() {
-    return choice3([$$try($lazy_sequenceRead(363)), $lazy_variableTaskArithmetic(364)]);
+    return choice3([$$try($lazy_sequenceRead(366)), $lazy_variableTaskArithmetic(367)]);
   });
 });
 var $lazy_variableTask$prime = /* @__PURE__ */ $runtime_lazy7("variableTask'", "Parser", function() {
   return bind6(pure4(unit))(function() {
-    return chainl1($lazy_variableTask$prime$prime(396))(divisionMultiplicationModulo);
+    return chainl1($lazy_variableTask$prime$prime(399))(divisionMultiplicationModulo);
   });
 });
 var $lazy_variableTask$prime$prime = /* @__PURE__ */ $runtime_lazy7("variableTask''", "Parser", function() {
   return bind6(pure4(unit))(function() {
-    return choice3([parens($lazy_variableTask(411)), $$try($lazy_negateVariableTask(412)), $$try(intOrNumber), map11(VariableRead.create)(identifier)]);
+    return choice3([parens($lazy_variableTask(414)), $$try($lazy_negateVariableTask(415)), $$try(intOrNumber), map11(VariableRead.create)(identifier)]);
   });
 });
 var $lazy_variableTaskArithmetic = /* @__PURE__ */ $runtime_lazy7("variableTaskArithmetic", "Parser", function() {
   return bind6(pure4(unit))(function() {
-    return chainl1($lazy_variableTask$prime(385))(additionSubtraction);
+    return chainl1($lazy_variableTask$prime(388))(additionSubtraction);
   });
 });
-var variableTask = /* @__PURE__ */ $lazy_variableTask(359);
+var variableTask = /* @__PURE__ */ $lazy_variableTask(362);
 var chopParser = /* @__PURE__ */ function() {
   return choice3([$$try(discard2(reserved("chop"))(function() {
     return discard2(reservedOp("."))(function() {
@@ -27344,7 +27368,7 @@ var playAction = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(func
             gain: new Constant(80),
             note: new Constant(0),
             pan: new Constant(50),
-            cut: new Constant(0),
+            duration: new Constant(0),
             chop
           }));
         });
@@ -27352,7 +27376,7 @@ var playAction = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(func
     });
   });
 });
-var playActionCut = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(function() {
+var playActionDuration = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(function() {
   return discard2(reservedOp("."))(function() {
     return bind6(identifier)(function(x) {
       return bind6(sampleNumber)(function(i) {
@@ -27363,14 +27387,14 @@ var playActionCut = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(f
                 return discard2(reservedOp(","))(function() {
                   return bind6(variableTask)(function(p) {
                     return discard2(reservedOp(","))(function() {
-                      return bind6(variableTask)(function(c) {
+                      return bind6(variableTask)(function(d) {
                         return discard2(reservedOp("]"))(function() {
                           return bind6(chopParser)(function(chop) {
                             return pure4(new Play(x, i, {
                               gain: g,
                               note: n,
                               pan: p,
-                              cut: c,
+                              duration: d,
                               chop
                             }));
                           });
@@ -27387,6 +27411,7 @@ var playActionCut = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(f
     });
   });
 });
+var playActionCut = playActionDuration;
 var playActionGain = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(function() {
   return discard2(reservedOp("."))(function() {
     return bind6(identifier)(function(x) {
@@ -27399,7 +27424,7 @@ var playActionGain = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(
                   gain: g,
                   note: new Constant(0),
                   pan: new Constant(50),
-                  cut: new Constant(0),
+                  duration: new Constant(0),
                   chop
                 }));
               });
@@ -27424,7 +27449,7 @@ var playActionNote = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(
                       gain: g,
                       note: n,
                       pan: new Constant(50),
-                      cut: new Constant(0),
+                      duration: new Constant(0),
                       chop
                     }));
                   });
@@ -27453,7 +27478,7 @@ var playActionPan = /* @__PURE__ */ discard2(/* @__PURE__ */ reserved("play"))(f
                           gain: g,
                           note: n,
                           pan: p,
-                          cut: new Constant(0),
+                          duration: new Constant(0),
                           chop
                         }));
                       });
@@ -27666,6 +27691,2987 @@ var midiEventHandler = function(t) {
 };
 
 // output/SynthEngine/foreign.js
+var minimoogPresets = [
+  {
+    "id": "starter-preset",
+    "name": "Starter Preset",
+    "description": "Starter preset for testing",
+    "category": "Starter",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.9,
+      "filterEmphasis": 0,
+      "filterContourAmount": 4.71,
+      "filterAttack": 0.3,
+      "filterDecay": 0,
+      "filterSustain": 4.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0,
+      "loudnessDecay": 0,
+      "loudnessSustain": 10
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": false,
+        "volume": 0
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": false,
+        "volume": 0
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 3.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 50
+    },
+    "mainVolume": 5
+  },
+  {
+    "id": "solo-lead",
+    "name": "Solo Lead",
+    "description": "Expressive solo lead with sawtooth and triangle blend, perfect for melodic solos",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.5,
+      "modMix": 8,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": true
+    },
+    "filter": {
+      "filterCutoff": 1.2,
+      "filterEmphasis": 7.5,
+      "filterContourAmount": 9.2,
+      "filterAttack": 2.5,
+      "filterDecay": 4.5,
+      "filterSustain": 7.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.5,
+      "loudnessDecay": 5.5,
+      "loudnessSustain": 8.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 25
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "volume": 4,
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 3,
+        "feedback": 4
+      }
+    }
+  },
+  {
+    "id": "warm-pad",
+    "name": "Warm Pad",
+    "description": "Rich, warm pad with pulse waves and gentle LFO modulation",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 6,
+      "modMix": 2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.8,
+      "filterEmphasis": 2.5,
+      "filterContourAmount": 5.5,
+      "filterAttack": 4.5,
+      "filterDecay": 8.5,
+      "filterSustain": 8.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 3.5,
+      "loudnessDecay": 8.5,
+      "loudnessSustain": 9
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "pulse2",
+        "frequency": -7,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.6,
+      "lfoWaveform": "triangle",
+      "modWheel": 20
+    },
+    "mainVolume": 5.5,
+    "effects": {
+      "volume": 5,
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 8,
+        "tone": 3
+      }
+    }
+  },
+  {
+    "id": "atmospheric-pad",
+    "name": "Atmospheric Pad",
+    "description": "Evolving atmospheric pad with rich noise textures and wide stereo spread",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 6,
+      "modMix": 5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.5,
+      "filterEmphasis": 4,
+      "filterContourAmount": 6,
+      "filterAttack": 5,
+      "filterDecay": 9,
+      "filterSustain": 8,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 4,
+      "loudnessDecay": 8,
+      "loudnessSustain": 9
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 5,
+        "range": "8",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": -5,
+        "range": "8",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 2,
+          "noiseType": "pink"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.3,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 5,
+    "effects": {
+      "volume": 6,
+      "reverb": {
+        "enabled": true,
+        "mix": 9,
+        "tone": 6
+      },
+      "delay": {
+        "enabled": true,
+        "mix": 4,
+        "time": 5,
+        "feedback": 3
+      }
+    }
+  },
+  {
+    "id": "space-mod",
+    "name": "Space Mod",
+    "description": "Space mod with sawtooth blend and expressive filter modulation",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.9,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": false,
+      "keyboardControl1": false,
+      "keyboardControl2": true
+    },
+    "filter": {
+      "filterCutoff": -0.06,
+      "filterEmphasis": 7.5,
+      "filterContourAmount": 9.08,
+      "filterAttack": 3,
+      "filterDecay": 6,
+      "filterSustain": 0,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0,
+      "loudnessDecay": 4,
+      "loudnessSustain": 6.02
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 5.5
+      },
+      "oscillator3": {
+        "waveform": "pulse1",
+        "frequency": 1.38,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 1e-3
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.88,
+      "lfoWaveform": "square",
+      "modWheel": 78
+    },
+    "mainVolume": 5
+  },
+  {
+    "id": "modern-lead",
+    "name": "Modern Lead",
+    "description": "Cutting modern lead with rich harmonics and dynamic filter modulation",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.2,
+      "modMix": 8,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.5,
+      "filterEmphasis": 8.5,
+      "filterContourAmount": 9.8,
+      "filterAttack": 0.01,
+      "filterDecay": 1.2,
+      "filterSustain": 3,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 1,
+      "loudnessSustain": 5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": -7,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 1,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 3.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 45
+    },
+    "mainVolume": 6,
+    "effects": {
+      "volume": 5,
+      "delay": {
+        "enabled": true,
+        "mix": 7,
+        "time": 1.5,
+        "feedback": 3
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 5,
+        "tone": 7
+      }
+    }
+  },
+  {
+    "id": "crystal-pad",
+    "name": "Crystal Pad",
+    "description": "Bright, crystalline pad with ethereal shimmer and sparkling high frequencies",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 3.5,
+      "modMix": 4.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 4.5,
+      "filterEmphasis": 4.5,
+      "filterContourAmount": 6.5,
+      "filterAttack": 2.5,
+      "filterDecay": 6.5,
+      "filterSustain": 9.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 2.5,
+      "loudnessDecay": 7.5,
+      "loudnessSustain": 9
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 8.5
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 7,
+        "range": "2",
+        "enabled": true,
+        "volume": 6.5
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "2",
+        "enabled": true,
+        "volume": 4.5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 0.5,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 2.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 35
+    },
+    "mainVolume": 5.5,
+    "effects": {
+      "volume": 6,
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 1.2,
+        "feedback": 2.5
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 7,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "easy-lead",
+    "name": "Easy Lead",
+    "description": "Rich sawtooth lead with glide and expressive filter contour",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1,
+      "modMix": 8.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.93,
+      "filterEmphasis": 5.56,
+      "filterContourAmount": 7.16,
+      "filterAttack": 3,
+      "filterDecay": 0.9,
+      "filterSustain": 2.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.9,
+      "loudnessSustain": 4.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "oscillator3": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 7,
+      "lfoWaveform": "triangle",
+      "modWheel": 0
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "volume": 5,
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "screaming-lead",
+    "name": "Screaming Lead",
+    "description": "Aggressive screaming lead with unison detuning and filter sweep",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1,
+      "modMix": 8.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.2,
+      "filterEmphasis": 9,
+      "filterContourAmount": 9.8,
+      "filterAttack": 0.01,
+      "filterDecay": 0.9,
+      "filterSustain": 2.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.9,
+      "loudnessSustain": 4.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "oscillator3": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 7,
+      "lfoWaveform": "triangle",
+      "modWheel": 85
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "volume": 6,
+      "delay": {
+        "enabled": true,
+        "mix": 5,
+        "time": 2,
+        "feedback": 3
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "dream-pad",
+    "name": "Dream Pad",
+    "description": "Soft, dreamy pad with gentle pulse waves and floating modulation",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 7,
+      "modMix": 4,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": false,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.8,
+      "filterEmphasis": 2,
+      "filterContourAmount": 3,
+      "filterAttack": 6,
+      "filterDecay": 9,
+      "filterSustain": 9,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 5,
+      "loudnessDecay": 8,
+      "loudnessSustain": 9
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 3,
+        "range": "16",
+        "enabled": true,
+        "volume": 4
+      },
+      "oscillator3": {
+        "waveform": "pulse2",
+        "frequency": -4,
+        "range": "16",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 10
+    },
+    "mainVolume": 5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 8,
+        "tone": 4
+      }
+    }
+  },
+  {
+    "id": "classic-minimoog-lead",
+    "name": "Classic Minimoog Lead",
+    "description": "Authentic Minimoog lead with sawtooth layers and classic filter contour",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.9,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": true
+    },
+    "filter": {
+      "filterCutoff": 0.15,
+      "filterEmphasis": 8.04,
+      "filterContourAmount": 6.38,
+      "filterAttack": 1,
+      "filterDecay": 3,
+      "filterSustain": 4,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0,
+      "loudnessDecay": 0,
+      "loudnessSustain": 10
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 5.5
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 1e-3
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 3.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 0
+    },
+    "mainVolume": 5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 5
+      }
+    }
+  },
+  {
+    "id": "taurus-bass",
+    "name": "Taurus Bass",
+    "description": "Deep, resonant Taurus pedal bass with sawtooth and pulse layers",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0,
+      "modMix": 2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.8,
+      "filterEmphasis": 7.5,
+      "filterContourAmount": 8.5,
+      "filterAttack": 0.05,
+      "filterDecay": 4.5,
+      "filterSustain": 6.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.05,
+      "loudnessDecay": 4,
+      "loudnessSustain": 8.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 2.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 35
+    },
+    "mainVolume": 7,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 2
+      }
+    }
+  },
+  {
+    "id": "analog-lead",
+    "name": "Analog Lead",
+    "description": "Warm analog lead with vintage character and rich modulation",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.8,
+      "modMix": 3,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.8,
+      "filterEmphasis": 6.8,
+      "filterContourAmount": 7.5,
+      "filterAttack": 0.15,
+      "filterDecay": 2.8,
+      "filterSustain": 6,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.15,
+      "loudnessDecay": 2.8,
+      "loudnessSustain": 7.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse2",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 6.5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 5.08,
+      "lfoWaveform": "triangle",
+      "modWheel": 87
+    },
+    "mainVolume": 5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 5
+      }
+    }
+  },
+  {
+    "id": "unison-lead",
+    "name": "Unison Lead",
+    "description": "Ultra-thick unison lead with micro-detuning for massive width",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2,
+      "modMix": 5.5,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.2,
+      "filterEmphasis": 5.5,
+      "filterContourAmount": 7.8,
+      "filterAttack": 0.12,
+      "filterDecay": 2.2,
+      "filterSustain": 6.8,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.12,
+      "loudnessDecay": 2.2,
+      "loudnessSustain": 8.2
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "sawtooth",
+        "frequency": 0.5,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.8
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": -0.3,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 55
+    },
+    "mainVolume": 7,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "thick-bass",
+    "name": "Thick Bass",
+    "description": "Thick, harmonically rich bass with sawtooth and pulse layers",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.64,
+      "modMix": 1.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.87,
+      "filterEmphasis": 2.56,
+      "filterContourAmount": 7.23,
+      "filterAttack": 0.01,
+      "filterDecay": 0.8,
+      "filterSustain": 3.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 1.2,
+      "loudnessSustain": 6
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 20
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 2,
+        "tone": 2
+      }
+    }
+  },
+  {
+    "id": "funk-bass",
+    "name": "Funk Bass",
+    "description": "Punchy funk bass with tight attack and keyboard tracking",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.64,
+      "modMix": 1.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": true
+    },
+    "filter": {
+      "filterCutoff": -1.58,
+      "filterEmphasis": 7.68,
+      "filterContourAmount": 7.23,
+      "filterAttack": 0.01,
+      "filterDecay": 0.8,
+      "filterSustain": 3.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 1.2,
+      "loudnessSustain": 6
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 20
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "easy-pad",
+    "name": "Easy Pad",
+    "description": "Warm pad with triangle waves and gentle modulation",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 4.5,
+      "modMix": 1.8,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.2,
+      "filterEmphasis": 1.5,
+      "filterContourAmount": 3.8,
+      "filterAttack": 1.2,
+      "filterDecay": 4.2,
+      "filterSustain": 8.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 1,
+      "loudnessDecay": 4.5,
+      "loudnessSustain": 8.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "4",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "2",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 1.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 6,
+    "effects": {
+      "reverb": {
+        "enabled": true,
+        "mix": 7,
+        "tone": 5
+      }
+    }
+  },
+  {
+    "id": "analog-bass",
+    "name": "Analog Bass",
+    "description": "Deep, warm analog bass with rich harmonics",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.5,
+      "modMix": 1.8,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.8,
+      "filterEmphasis": 4.8,
+      "filterContourAmount": 6.2,
+      "filterAttack": 0.01,
+      "filterDecay": 0.7,
+      "filterSustain": 7.8,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.9,
+      "loudnessSustain": 8.2
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 2.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 20
+    },
+    "mainVolume": 7,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "vintage-lead",
+    "name": "Vintage Lead",
+    "description": "Classic vintage lead with warm, rounded character",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.2,
+      "modMix": 3.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.5,
+      "filterEmphasis": 2.2,
+      "filterContourAmount": 6.8,
+      "filterAttack": 0.05,
+      "filterDecay": 1.8,
+      "filterSustain": 6.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.05,
+      "loudnessDecay": 2,
+      "loudnessSustain": 6.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9
+      },
+      "oscillator2": {
+        "waveform": "pulse2",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 6.8,
+    "effects": {
+      "reverb": {
+        "enabled": true,
+        "mix": 3,
+        "tone": 5
+      }
+    }
+  },
+  {
+    "id": "percussive-bass",
+    "name": "Percussive Bass",
+    "description": "Tight, percussive bass with quick attack and decay",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.8,
+      "modMix": 1.2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.2,
+      "filterEmphasis": 5.2,
+      "filterContourAmount": 7.8,
+      "filterAttack": 0.01,
+      "filterDecay": 0.3,
+      "filterSustain": 2.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.4,
+      "loudnessSustain": 3.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 1.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 7.5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "lucky-man",
+    "name": "Lucky Man",
+    "description": "Keith Emerson's iconic Minimoog lead from 'Lucky Man'",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2,
+      "modMix": 4.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.2,
+      "filterEmphasis": 3.5,
+      "filterContourAmount": 7.8,
+      "filterAttack": 0.01,
+      "filterDecay": 1.8,
+      "filterSustain": 6.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 2,
+      "loudnessSustain": 7
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8.5
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 5.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 0
+    },
+    "mainVolume": 7.5,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "watery-lead",
+    "name": "Watery Lead",
+    "description": "Key tracked lead with sawtooth blend and expressive filter modulation",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.7,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": false,
+      "osc3Control": false,
+      "keyboardControl1": true,
+      "keyboardControl2": true
+    },
+    "filter": {
+      "filterCutoff": 1.27,
+      "filterEmphasis": 8.6,
+      "filterContourAmount": 6.59,
+      "filterAttack": 4,
+      "filterDecay": 3,
+      "filterSustain": 8,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0,
+      "loudnessDecay": 4,
+      "loudnessSustain": 10
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 9.5
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "2",
+        "enabled": true,
+        "volume": 7.16
+      },
+      "oscillator3": {
+        "waveform": "rev_saw",
+        "frequency": -1.79,
+        "range": "8",
+        "enabled": true,
+        "volume": 7.37
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 5.77,
+      "lfoWaveform": "triangle",
+      "modWheel": 45
+    },
+    "mainVolume": 6.5
+  },
+  {
+    "id": "vintage-minimoog-pad",
+    "name": "Vintage Minimoog Pad",
+    "description": "Classic Minimoog pad sound from 70s progressive rock",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 4.8,
+      "modMix": 2.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.8,
+      "filterEmphasis": 2.2,
+      "filterContourAmount": 4.5,
+      "filterAttack": 2.2,
+      "filterDecay": 6.8,
+      "filterSustain": 8.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 1.8,
+      "loudnessDecay": 6.5,
+      "loudnessSustain": 9
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": -7,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "4",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 1.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 18
+    },
+    "mainVolume": 6,
+    "effects": {
+      "reverb": {
+        "enabled": true,
+        "mix": 7,
+        "tone": 4
+      }
+    }
+  },
+  {
+    "id": "authentic-minimoog-bass",
+    "name": "Authentic Minimoog Bass",
+    "description": "True Minimoog bass sound as heard on classic records",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 1.2,
+      "modMix": 2.2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.2,
+      "filterEmphasis": 4.5,
+      "filterContourAmount": 6.8,
+      "filterAttack": 0.01,
+      "filterDecay": 0.9,
+      "filterSustain": 7.2,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 1.1,
+      "loudnessSustain": 7.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 4.5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 2.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 22
+    },
+    "mainVolume": 7.2,
+    "effects": {
+      "delay": {
+        "enabled": false
+      },
+      "reverb": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "progressive-rock-lead",
+    "name": "Progressive Rock Lead",
+    "description": "Progressive rock lead with sawtooth blend and expressive filter modulation",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.2,
+      "modMix": 5.8,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.2,
+      "filterEmphasis": 5.2,
+      "filterContourAmount": 7.8,
+      "filterAttack": 0.02,
+      "filterDecay": 1.8,
+      "filterSustain": 6,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.02,
+      "loudnessDecay": 2.2,
+      "loudnessSustain": 6.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse2",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8.5
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 6.5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 5.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 40
+    },
+    "mainVolume": 7,
+    "effects": {
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 7
+      }
+    }
+  },
+  {
+    "id": "space-echo",
+    "name": "Space Echo",
+    "description": "Classic tape echo lead with sawtooth blend and warm delay",
+    "category": "Lead",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 2.5,
+      "modMix": 4.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.2,
+      "filterEmphasis": 4.8,
+      "filterContourAmount": 7.2,
+      "filterAttack": 0.02,
+      "filterDecay": 1.5,
+      "filterSustain": 6.5,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.02,
+      "loudnessDecay": 2,
+      "loudnessSustain": 7
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 4.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 35
+    },
+    "mainVolume": 6.5,
+    "effects": {
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 5,
+        "feedback": 5
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 3,
+        "tone": 6
+      }
+    }
+  },
+  {
+    "id": "cathedral-pad",
+    "name": "Cathedral Pad",
+    "description": "Massive cathedral-like pad with long reverb tail",
+    "category": "Pad",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 3.5,
+      "modMix": 2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.5,
+      "filterEmphasis": 1.5,
+      "filterContourAmount": 3,
+      "filterAttack": 4,
+      "filterDecay": 9.5,
+      "filterSustain": 9.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 3,
+      "loudnessDecay": 9,
+      "loudnessSustain": 9.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": -7,
+        "range": "4",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "2",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 5.5,
+    "effects": {
+      "reverb": {
+        "enabled": true,
+        "mix": 9,
+        "tone": 2
+      }
+    }
+  },
+  {
+    "id": "dub-bass",
+    "name": "Dub Bass",
+    "description": "Deep dub bass with sawtooth layers and warm echo delay",
+    "category": "Bass",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.5,
+      "modMix": 1.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.8,
+      "filterEmphasis": 5.5,
+      "filterContourAmount": 7.5,
+      "filterAttack": 0.01,
+      "filterDecay": 0.8,
+      "filterSustain": 7,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 1,
+      "loudnessSustain": 8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "16",
+        "enabled": true,
+        "volume": 5
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": false,
+      "lfoRate": 2.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 25
+    },
+    "mainVolume": 7,
+    "effects": {
+      "delay": {
+        "enabled": true,
+        "mix": 4,
+        "time": 5,
+        "feedback": 4
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 4,
+        "tone": 3
+      }
+    }
+  },
+  {
+    "id": "alien-landscape",
+    "name": "Alien Landscape",
+    "description": "Otherworldly texture with slow-evolving modulation and noise",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 8.5,
+      "modMix": 3.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.8,
+      "filterEmphasis": 2.5,
+      "filterContourAmount": 4.2,
+      "filterAttack": 6.5,
+      "filterDecay": 9.5,
+      "filterSustain": 9.8,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 4.5,
+      "loudnessDecay": 9,
+      "loudnessSustain": 9.5
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 7,
+        "range": "4",
+        "enabled": true,
+        "volume": 4
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": -5,
+        "range": "2",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 3,
+          "noiseType": "pink"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.3,
+      "lfoWaveform": "triangle",
+      "modWheel": 20
+    },
+    "mainVolume": 4.5,
+    "effects": {
+      "volume": 8,
+      "reverb": {
+        "enabled": true,
+        "mix": 9,
+        "tone": 2
+      },
+      "delay": {
+        "enabled": true,
+        "mix": 4,
+        "time": 6,
+        "feedback": 5
+      }
+    }
+  },
+  {
+    "id": "glass-harmonica",
+    "name": "Glass Harmonica",
+    "description": "Ethereal glass harmonica with pure sine-like tones and long sustain",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.5,
+      "modMix": 1,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.8,
+      "filterEmphasis": 1.2,
+      "filterContourAmount": 2.8,
+      "filterAttack": 2.5,
+      "filterDecay": 8.5,
+      "filterSustain": 9.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 1.8,
+      "loudnessDecay": 8.8,
+      "loudnessSustain": 9.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "4",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "2",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.8,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 5.5,
+    "effects": {
+      "volume": 6,
+      "reverb": {
+        "enabled": true,
+        "mix": 8,
+        "tone": 3
+      }
+    }
+  },
+  {
+    "id": "wind-chimes",
+    "name": "Wind Chimes",
+    "description": "Delicate wind chimes with random-like modulation and bright decay",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.2,
+      "modMix": 2,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 4,
+      "filterEmphasis": 6.8,
+      "filterContourAmount": 8.5,
+      "filterAttack": 0.01,
+      "filterDecay": 1.5,
+      "filterSustain": 0,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 2,
+      "loudnessSustain": 0
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 7
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 7,
+        "range": "4",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "2",
+        "enabled": true,
+        "volume": 3
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 2,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 8.5,
+      "lfoWaveform": "square",
+      "modWheel": 60
+    },
+    "mainVolume": 5,
+    "effects": {
+      "volume": 4,
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 3,
+        "feedback": 4
+      }
+    }
+  },
+  {
+    "id": "submarine-sonar",
+    "name": "Submarine Sonar",
+    "description": "Deep underwater sonar ping with long delay and reverb",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.1,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 2.8,
+      "filterEmphasis": 7.5,
+      "filterContourAmount": 8.8,
+      "filterAttack": 0.01,
+      "filterDecay": 0.5,
+      "filterSustain": 0,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.8,
+      "loudnessSustain": 0
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 0,
+      "lfoWaveform": "triangle",
+      "modWheel": 0
+    },
+    "mainVolume": 6,
+    "effects": {
+      "volume": 7,
+      "delay": {
+        "enabled": true,
+        "mix": 5,
+        "time": 6,
+        "feedback": 6
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 8,
+        "tone": 2
+      }
+    }
+  },
+  {
+    "id": "crystal-bells",
+    "name": "Crystal Bells",
+    "description": "Bright crystalline bells with shimmer and sparkle",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.3,
+      "modMix": 1.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 4,
+      "filterEmphasis": 7.2,
+      "filterContourAmount": 8.8,
+      "filterAttack": 0.01,
+      "filterDecay": 1.8,
+      "filterSustain": 0,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 2.2,
+      "loudnessSustain": 0
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "4",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": 12,
+        "range": "2",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 6.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 45
+    },
+    "mainVolume": 5.5,
+    "effects": {
+      "volume": 5,
+      "delay": {
+        "enabled": true,
+        "mix": 7,
+        "time": 1.5,
+        "feedback": 3
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 6,
+        "tone": 7
+      }
+    }
+  },
+  {
+    "id": "thunder-storm",
+    "name": "Thunder Storm",
+    "description": "Atmospheric thunder with noise and slow filter sweeps",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 6,
+      "modMix": 2.5,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.5,
+      "filterEmphasis": 3.8,
+      "filterContourAmount": 6.5,
+      "filterAttack": 4.5,
+      "filterDecay": 9,
+      "filterSustain": 8.5,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 3.5,
+      "loudnessDecay": 8.5,
+      "loudnessSustain": 8.8
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "32",
+        "enabled": true,
+        "volume": 5
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "16",
+        "enabled": true,
+        "volume": 3
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "8",
+        "enabled": true,
+        "volume": 2
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 6,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.5,
+      "lfoWaveform": "triangle",
+      "modWheel": 25
+    },
+    "mainVolume": 4.5,
+    "effects": {
+      "volume": 8,
+      "reverb": {
+        "enabled": true,
+        "mix": 9,
+        "tone": 2
+      },
+      "delay": {
+        "enabled": true,
+        "mix": 5,
+        "time": 6,
+        "feedback": 6
+      }
+    }
+  },
+  {
+    "id": "digital-rain",
+    "name": "Digital Rain",
+    "description": "Matrix-style digital rain with staccato pulses and reverb",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 0.1,
+      "modMix": 0,
+      "osc3FilterEgSwitch": false,
+      "noiseLfoSwitch": false,
+      "oscillatorModulationOn": false,
+      "osc3Control": true,
+      "keyboardControl1": true,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 3.5,
+      "filterEmphasis": 8.8,
+      "filterContourAmount": 9.5,
+      "filterAttack": 0.01,
+      "filterDecay": 0.2,
+      "filterSustain": 0,
+      "filterModulationOn": false
+    },
+    "loudness": {
+      "loudnessAttack": 0.01,
+      "loudnessDecay": 0.3,
+      "loudnessSustain": 0
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "pulse1",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 10
+      },
+      "oscillator2": {
+        "waveform": "pulse2",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator3": {
+        "waveform": "sawtooth",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 6
+      },
+      "mixer": {
+        "noise": {
+          "enabled": false,
+          "volume": 0,
+          "noiseType": "white"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": false,
+      "decaySwitchOn": false,
+      "lfoRate": 0,
+      "lfoWaveform": "triangle",
+      "modWheel": 0
+    },
+    "mainVolume": 6,
+    "effects": {
+      "volume": 6,
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 3,
+        "feedback": 4
+      },
+      "reverb": {
+        "enabled": true,
+        "mix": 7,
+        "tone": 8
+      }
+    }
+  },
+  {
+    "id": "cosmic-drone",
+    "name": "Cosmic Drone",
+    "description": "Deep space drone with evolving harmonics and infinite sustain",
+    "category": "Experimental",
+    "controllers": {
+      "tune": 0,
+      "glideTime": 9,
+      "modMix": 4,
+      "osc3FilterEgSwitch": true,
+      "noiseLfoSwitch": true,
+      "oscillatorModulationOn": true,
+      "osc3Control": true,
+      "keyboardControl1": false,
+      "keyboardControl2": false
+    },
+    "filter": {
+      "filterCutoff": 1.2,
+      "filterEmphasis": 2,
+      "filterContourAmount": 3.5,
+      "filterAttack": 8,
+      "filterDecay": 9.8,
+      "filterSustain": 10,
+      "filterModulationOn": true
+    },
+    "loudness": {
+      "loudnessAttack": 6,
+      "loudnessDecay": 9.5,
+      "loudnessSustain": 10
+    },
+    "oscillators": {
+      "oscillator1": {
+        "waveform": "triangle",
+        "frequency": 0,
+        "range": "8",
+        "enabled": true,
+        "volume": 8
+      },
+      "oscillator2": {
+        "waveform": "triangle",
+        "frequency": -7,
+        "range": "4",
+        "enabled": true,
+        "volume": 6
+      },
+      "oscillator3": {
+        "waveform": "triangle",
+        "frequency": -12,
+        "range": "2",
+        "enabled": true,
+        "volume": 4
+      },
+      "mixer": {
+        "noise": {
+          "enabled": true,
+          "volume": 2,
+          "noiseType": "pink"
+        },
+        "external": {
+          "enabled": false,
+          "volume": 0
+        }
+      }
+    },
+    "sidePanel": {
+      "glideOn": true,
+      "decaySwitchOn": true,
+      "lfoRate": 0.2,
+      "lfoWaveform": "triangle",
+      "modWheel": 15
+    },
+    "mainVolume": 4,
+    "effects": {
+      "volume": 8,
+      "reverb": {
+        "enabled": true,
+        "mix": 9,
+        "tone": 2
+      },
+      "delay": {
+        "enabled": true,
+        "mix": 6,
+        "time": 9,
+        "feedback": 7
+      }
+    }
+  }
+];
 var newSynthEngine = function(args) {
   return function() {
     return {
@@ -27687,6 +30693,142 @@ var initializeWebAudio = function(synth) {
     }
   };
 };
+var waveCache = /* @__PURE__ */ new WeakMap();
+function getWaveCache(ctx) {
+  let c = waveCache.get(ctx);
+  if (!c) {
+    c = {};
+    waveCache.set(ctx, c);
+  }
+  return c;
+}
+function createPulseWave(audioContext, dutyCycle) {
+  const n = 1024;
+  const real = new Float32Array(n);
+  const imag = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    const theta = Math.PI * i * dutyCycle;
+    let harmonic = 2 / (i * Math.PI) * Math.sin(theta);
+    if (i === 2)
+      harmonic *= 1.35;
+    if (i === 3)
+      harmonic *= 1.45;
+    if (i === 5)
+      harmonic *= 1.3;
+    if (i === 7)
+      harmonic *= 1.25;
+    if (i % 2 === 0 && i <= 24) {
+      harmonic += 0.12 / Math.sqrt(i) * Math.sin(theta * 0.5);
+    }
+    real[i] = harmonic;
+    imag[i] = 0;
+  }
+  return audioContext.createPeriodicWave(real, imag);
+}
+function createTriangleSawtoothWave(audioContext) {
+  const n = 512;
+  const real = new Float32Array(n);
+  const imag = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    const triangle = i % 2 === 1 ? 8 / (Math.PI * Math.PI) * (1 / (i * i)) * (i % 4 === 1 ? 1 : -1) : 0;
+    const saw = 2 / (i * Math.PI) * (i % 2 === 0 ? 0 : 1);
+    let harmonic = 0.3 * triangle + 0.7 * saw;
+    if (i === 2)
+      harmonic *= 1.3;
+    if (i === 3)
+      harmonic *= 1.4;
+    if (i === 5)
+      harmonic *= 1.25;
+    real[i] = harmonic;
+    imag[i] = 0;
+  }
+  return audioContext.createPeriodicWave(real, imag);
+}
+function getCustomWave(ctx, type) {
+  const cache = getWaveCache(ctx);
+  if (type === "pulse2") {
+    if (!cache.pulse2)
+      cache.pulse2 = createPulseWave(ctx, 0.25);
+    return cache.pulse2;
+  }
+  if (type === "pulse3") {
+    if (!cache.pulse3)
+      cache.pulse3 = createPulseWave(ctx, 0.1);
+    return cache.pulse3;
+  }
+  if (type === "tri_saw") {
+    if (!cache.tri_saw)
+      cache.tri_saw = createTriangleSawtoothWave(ctx);
+    return cache.tri_saw;
+  }
+  return null;
+}
+var noiseCache = /* @__PURE__ */ new WeakMap();
+function getNoiseBuffer(ctx, type) {
+  let c = noiseCache.get(ctx);
+  if (!c) {
+    c = {};
+    noiseCache.set(ctx, c);
+  }
+  if (c[type])
+    return c[type];
+  const bufferSize = ctx.sampleRate * 2;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const output = buffer.getChannelData(0);
+  if (type === "pink") {
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.969 * b2 + white * 0.153852;
+      b3 = 0.8665 * b3 + white * 0.3104856;
+      b4 = 0.55 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.016898;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+      b6 = white * 0.115926;
+    }
+  } else {
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.3;
+    }
+  }
+  c[type] = buffer;
+  return buffer;
+}
+function mapCutoff(val) {
+  const clampedVal = Math.max(-5, Math.min(5, val !== void 0 ? val : 2.5));
+  const norm = (clampedVal + 5) / 10;
+  const curved = Math.pow(norm, 0.6);
+  return Math.max(10, Math.min(22e3, 10 * Math.exp(curved * Math.log(32e3 / 10))));
+}
+function mapResonance(val) {
+  const clampedVal = Math.max(0, Math.min(10, val !== void 0 ? val : 0));
+  const norm = clampedVal / 10;
+  if (norm < 0.5)
+    return norm * 0.6;
+  if (norm < 0.7)
+    return 0.3 + Math.pow((norm - 0.5) / 0.2, 1.1) * 0.3;
+  if (norm < 0.85)
+    return 0.6 + Math.pow((norm - 0.7) / 0.15, 0.8) * 0.25;
+  return 0.85 + Math.pow((norm - 0.85) / 0.15, 0.4) * 0.15;
+}
+function mapContourAmount(val) {
+  const clampedVal = Math.max(0, Math.min(10, val !== void 0 ? val : 0));
+  return Math.pow(clampedVal / 10, 0.5) * 40;
+}
+function mapEnvelopeTime(val) {
+  const norm = Math.max(0, Math.min(10, val !== void 0 ? val : 0.5)) / 10;
+  return 5e-3 * Math.exp(norm * Math.log(12 / 5e-3));
+}
+var rangeToMultiplier = {
+  "32": 0.25,
+  "16": 0.5,
+  "8": 1,
+  "4": 2,
+  "2": 4,
+  "lo": 0.25
+};
 var playSynth = function(synth) {
   return function(msg) {
     return function() {
@@ -27699,21 +30841,22 @@ var playSynth = function(synth) {
       }
       if (!synth.audioContext)
         return;
+      const ctx = synth.audioContext;
       let playTime = msg.whenPosix - synth.posixOffset;
-      if (playTime < synth.audioContext.currentTime) {
-        playTime = synth.audioContext.currentTime;
+      if (playTime < ctx.currentTime) {
+        playTime = ctx.currentTime;
       }
       if (!synth.masterGain) {
-        const comp = synth.audioContext.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-1, synth.audioContext.currentTime);
-        comp.knee.setValueAtTime(3, synth.audioContext.currentTime);
-        comp.ratio.setValueAtTime(20, synth.audioContext.currentTime);
-        comp.attack.setValueAtTime(1e-3, synth.audioContext.currentTime);
-        comp.release.setValueAtTime(0.05, synth.audioContext.currentTime);
-        const masterGain = synth.audioContext.createGain();
-        masterGain.gain.setValueAtTime(0.35, synth.audioContext.currentTime);
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-1, ctx.currentTime);
+        comp.knee.setValueAtTime(3, ctx.currentTime);
+        comp.ratio.setValueAtTime(20, ctx.currentTime);
+        comp.attack.setValueAtTime(1e-3, ctx.currentTime);
+        comp.release.setValueAtTime(0.05, ctx.currentTime);
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.35, ctx.currentTime);
         masterGain.connect(comp);
-        comp.connect(synth.audioContext.destination);
+        comp.connect(ctx.destination);
         synth.masterGain = masterGain;
         synth.masterCompressor = comp;
         synth.voices = /* @__PURE__ */ new Map();
@@ -27721,39 +30864,224 @@ var playSynth = function(synth) {
       const voiceId = msg.loopId !== void 0 ? msg.loopId : 0;
       if (synth.voices) {
         const prevVoice = synth.voices.get(voiceId);
-        if (prevVoice && prevVoice.gainNode) {
+        if (prevVoice && prevVoice.vcaGain) {
           try {
-            const fadeTime = Math.min(0.015, (msg.duration || 0.4) * 0.1);
-            prevVoice.gainNode.gain.cancelScheduledValues(playTime);
-            prevVoice.gainNode.gain.setValueAtTime(prevVoice.gainNode.gain.value, playTime);
-            prevVoice.gainNode.gain.linearRampToValueAtTime(1e-4, playTime + fadeTime);
-            prevVoice.osc.stop(playTime + fadeTime + 5e-3);
+            const fadeTime = 0.015;
+            prevVoice.vcaGain.gain.cancelScheduledValues(playTime);
+            prevVoice.vcaGain.gain.setValueAtTime(prevVoice.vcaGain.gain.value, playTime);
+            prevVoice.vcaGain.gain.linearRampToValueAtTime(1e-4, playTime + fadeTime);
+            if (prevVoice.nodesToStop) {
+              prevVoice.nodesToStop.forEach((n) => {
+                try {
+                  n.stop(playTime + fadeTime + 5e-3);
+                } catch (e) {
+                }
+              });
+            }
           } catch (e) {
           }
         }
       }
-      const osc = synth.audioContext.createOscillator();
-      const gainNode = synth.audioContext.createGain();
-      const noteNum = typeof msg.note === "number" && !isNaN(msg.note) ? msg.note : 60;
-      const freq = 440 * Math.pow(2, (noteNum - 69) / 12);
-      osc.frequency.setValueAtTime(freq, playTime);
-      osc.type = msg.type || "sine";
-      const rawGain = typeof msg.gain === "number" && !isNaN(msg.gain) ? msg.gain : 0.8;
-      const maxGain = Math.min(1.2, Math.max(0, rawGain));
-      const duration = msg.duration || 0.45;
-      const attack = 8e-3;
-      const release = Math.min(0.06, duration * 0.25);
-      gainNode.gain.setValueAtTime(1e-4, playTime);
-      gainNode.gain.linearRampToValueAtTime(maxGain, playTime + attack);
-      const releaseStartTime = Math.max(playTime + attack, playTime + duration - release);
-      gainNode.gain.setValueAtTime(maxGain, releaseStartTime);
-      gainNode.gain.linearRampToValueAtTime(1e-4, playTime + duration);
-      osc.connect(gainNode);
-      gainNode.connect(synth.masterGain);
-      osc.start(playTime);
-      osc.stop(playTime + duration + 0.01);
+      const presetIdx = typeof msg.preset === "number" && !isNaN(msg.preset) ? Math.max(0, Math.floor(msg.preset)) % minimoogPresets.length : 0;
+      const preset = minimoogPresets[presetIdx] || minimoogPresets[0];
+      const noteNum = typeof msg.note === "number" && !isNaN(msg.note) && msg.note > 0 ? msg.note : 60;
+      const baseFreq = 440 * Math.pow(2, (noteNum - 69) / 12);
+      const nodesToStop = [];
+      const oscNodes = [];
+      const mixerGain = ctx.createGain();
+      mixerGain.gain.setValueAtTime(1, playTime);
+      function setupOsc(oscConfig) {
+        if (!oscConfig || oscConfig.enabled === false)
+          return;
+        const oscVol = (typeof oscConfig.volume === "number" ? oscConfig.volume : 8) / 10;
+        if (oscVol <= 1e-3)
+          return;
+        const rangeMult = rangeToMultiplier[oscConfig.range] || 1;
+        const detuneSemis = typeof oscConfig.frequency === "number" ? oscConfig.frequency : 0;
+        const freq = Math.max(10, Math.min(22e3, baseFreq * rangeMult * Math.pow(2, detuneSemis / 12)));
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        oscGain.gain.setValueAtTime(oscVol, playTime);
+        const wf = oscConfig.waveform || "sawtooth";
+        if (wf === "sawtooth" || wf === "triangle" || wf === "square") {
+          osc.type = wf;
+        } else if (wf === "pulse1") {
+          osc.type = "square";
+        } else {
+          const custom = getCustomWave(ctx, wf);
+          if (custom) {
+            osc.setPeriodicWave(custom);
+          } else {
+            osc.type = "sawtooth";
+          }
+        }
+        osc.frequency.setValueAtTime(freq, playTime);
+        osc.connect(oscGain);
+        oscGain.connect(mixerGain);
+        oscNodes.push(osc);
+        nodesToStop.push(osc);
+      }
+      if (preset.oscillators) {
+        setupOsc(preset.oscillators.oscillator1);
+        setupOsc(preset.oscillators.oscillator2);
+        setupOsc(preset.oscillators.oscillator3);
+        const noiseCfg = preset.oscillators.mixer?.noise;
+        if (noiseCfg && noiseCfg.enabled && noiseCfg.volume > 0) {
+          const nVol = noiseCfg.volume / 10 * 0.25;
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = getNoiseBuffer(ctx, noiseCfg.noiseType || "white");
+          noiseSrc.loop = true;
+          const noiseGain = ctx.createGain();
+          noiseGain.gain.setValueAtTime(nVol, playTime);
+          noiseSrc.connect(noiseGain);
+          noiseGain.connect(mixerGain);
+          nodesToStop.push(noiseSrc);
+        }
+      }
+      if (oscNodes.length === 0) {
+        const fallbackOsc = ctx.createOscillator();
+        fallbackOsc.type = "sawtooth";
+        fallbackOsc.frequency.setValueAtTime(baseFreq, playTime);
+        fallbackOsc.connect(mixerGain);
+        oscNodes.push(fallbackOsc);
+        nodesToStop.push(fallbackOsc);
+      }
+      const filter1 = ctx.createBiquadFilter();
+      const filter22 = ctx.createBiquadFilter();
+      filter1.type = "lowpass";
+      filter22.type = "lowpass";
+      let baseCutoff = mapCutoff(preset.filter?.filterCutoff);
+      const kb1 = !!preset.controllers?.keyboardControl1;
+      const kb2 = !!preset.controllers?.keyboardControl2;
+      const tracking = (kb1 ? 0.33 : 0) + (kb2 ? 0.67 : 0);
+      if (tracking > 0) {
+        const octOffset = (noteNum - 60) / 12;
+        baseCutoff = Math.max(10, Math.min(22e3, baseCutoff * Math.pow(2, octOffset * tracking)));
+      }
+      const contour = mapContourAmount(preset.filter?.filterContourAmount);
+      const peakCutoff = Math.max(10, Math.min(22e3, baseCutoff * (1 + contour / 8)));
+      const fSusNorm = Math.max(0.01, Math.min(1, (preset.filter?.filterSustain ?? 5) / 10));
+      const susCutoff = Math.max(10, Math.min(22e3, baseCutoff + (peakCutoff - baseCutoff) * fSusNorm));
+      const duration = typeof msg.duration === "number" && !isNaN(msg.duration) && msg.duration > 0 ? msg.duration : 0.5;
+      const decayOn = !!preset.sidePanel?.decaySwitchOn;
+      const releaseTime = decayOn ? Math.min(0.6, vcaDecay) : 0.05;
+      const noteEndTime = playTime + duration;
+      const fAttack = Math.max(5e-3, mapEnvelopeTime(preset.filter?.filterAttack));
+      const fDecay = Math.max(0.02, mapEnvelopeTime(preset.filter?.filterDecay));
+      const Q = 0.707 + mapResonance(preset.filter?.filterEmphasis) * 7;
+      [filter1, filter22].forEach((f) => {
+        f.Q.setValueAtTime(Q, playTime);
+        f.frequency.setValueAtTime(Math.max(10, baseCutoff), playTime);
+        if (playTime + fAttack + fDecay < noteEndTime) {
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, peakCutoff), playTime + fAttack);
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, susCutoff), playTime + fAttack + fDecay);
+          f.frequency.setValueAtTime(Math.max(10, susCutoff), noteEndTime);
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, baseCutoff), noteEndTime + releaseTime);
+        } else if (playTime + fAttack < noteEndTime) {
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, peakCutoff), playTime + fAttack);
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, susCutoff), noteEndTime);
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, baseCutoff), noteEndTime + releaseTime);
+        } else {
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, peakCutoff), noteEndTime);
+          f.frequency.exponentialRampToValueAtTime(Math.max(10, baseCutoff), noteEndTime + releaseTime);
+        }
+      });
+      const vcaGain = ctx.createGain();
+      const vcaAttack = Math.max(4e-3, mapEnvelopeTime(preset.loudness?.loudnessAttack));
+      const vcaDecay = Math.max(0.02, mapEnvelopeTime(preset.loudness?.loudnessDecay));
+      const vcaSustain = Math.max(0.01, Math.min(1, (preset.loudness?.loudnessSustain ?? 8) / 10));
+      const userGain = typeof msg.gain === "number" && !isNaN(msg.gain) ? Math.max(0, Math.min(2, msg.gain)) : 0.8;
+      const presetVol = (preset.mainVolume ?? 6) / 10;
+      const peakVolume = userGain * presetVol * 0.35;
+      const sustainVolume = peakVolume * vcaSustain;
+      vcaGain.gain.setValueAtTime(1e-4, playTime);
+      if (playTime + vcaAttack + vcaDecay < noteEndTime) {
+        vcaGain.gain.linearRampToValueAtTime(Math.max(1e-4, peakVolume), playTime + vcaAttack);
+        vcaGain.gain.exponentialRampToValueAtTime(Math.max(1e-4, sustainVolume), playTime + vcaAttack + vcaDecay);
+        vcaGain.gain.setValueAtTime(Math.max(1e-4, sustainVolume), noteEndTime);
+        vcaGain.gain.linearRampToValueAtTime(1e-4, noteEndTime + releaseTime);
+      } else if (playTime + vcaAttack < noteEndTime) {
+        vcaGain.gain.linearRampToValueAtTime(Math.max(1e-4, peakVolume), playTime + vcaAttack);
+        vcaGain.gain.linearRampToValueAtTime(Math.max(1e-4, sustainVolume), noteEndTime);
+        vcaGain.gain.linearRampToValueAtTime(1e-4, noteEndTime + releaseTime);
+      } else {
+        vcaGain.gain.linearRampToValueAtTime(Math.max(1e-4, peakVolume), noteEndTime);
+        vcaGain.gain.linearRampToValueAtTime(1e-4, noteEndTime + releaseTime);
+      }
+      let panner = null;
+      if (ctx.createStereoPanner) {
+        panner = ctx.createStereoPanner();
+        const panValue = typeof msg.pan === "number" && !isNaN(msg.pan) ? msg.pan : 0.5;
+        const stereoPan = Math.max(-1, Math.min(1, (panValue - 0.5) * 2));
+        panner.pan.setValueAtTime(stereoPan, playTime);
+      }
+      mixerGain.connect(filter1);
+      filter1.connect(filter22);
+      filter22.connect(vcaGain);
+      const voiceOutput = panner || synth.masterGain;
+      if (panner) {
+        vcaGain.connect(panner);
+        panner.connect(synth.masterGain);
+      } else {
+        vcaGain.connect(synth.masterGain);
+      }
+      if (preset.effects?.delay?.enabled) {
+        try {
+          const dTime = Math.max(0.05, Math.min(0.8, (preset.effects.delay.time ?? 3) * 0.06));
+          const dFb = Math.min(0.7, (preset.effects.delay.feedback ?? 4) * 0.08);
+          const dMix = (preset.effects.delay.mix ?? 4) / 15;
+          const delayNode = ctx.createDelay();
+          delayNode.delayTime.setValueAtTime(dTime, playTime);
+          const fbGain = ctx.createGain();
+          fbGain.gain.setValueAtTime(dFb, playTime);
+          const wetGain = ctx.createGain();
+          wetGain.gain.setValueAtTime(dMix, playTime);
+          vcaGain.connect(delayNode);
+          delayNode.connect(fbGain);
+          fbGain.connect(delayNode);
+          delayNode.connect(wetGain);
+          wetGain.connect(voiceOutput);
+        } catch (e) {
+        }
+      }
+      if (preset.controllers?.oscillatorModulationOn || preset.controllers?.filterModulationOn) {
+        try {
+          const lfoRate = Math.max(0.1, Math.min(20, preset.sidePanel?.lfoRate ?? 3.5));
+          const modMix = (preset.controllers?.modMix ?? 3) / 10;
+          const modWheel = (preset.sidePanel?.modWheel ?? 30) / 100;
+          const depth = modMix * modWheel;
+          if (depth > 0.01) {
+            const lfo = ctx.createOscillator();
+            lfo.type = preset.sidePanel?.lfoWaveform === "square" ? "square" : "triangle";
+            lfo.frequency.setValueAtTime(lfoRate, playTime);
+            if (preset.controllers?.oscillatorModulationOn) {
+              const lfoGain = ctx.createGain();
+              lfoGain.gain.setValueAtTime(depth * 25, playTime);
+              lfo.connect(lfoGain);
+              oscNodes.forEach((o) => lfoGain.connect(o.frequency));
+            }
+            if (preset.controllers?.filterModulationOn) {
+              const lfoFilterGain = ctx.createGain();
+              lfoFilterGain.gain.setValueAtTime(depth * 800, playTime);
+              lfo.connect(lfoFilterGain);
+              lfoFilterGain.connect(filter1.frequency);
+              lfoFilterGain.connect(filter22.frequency);
+            }
+            lfo.start(playTime);
+            lfo.stop(noteEndTime + releaseTime + 0.1);
+          }
+        } catch (e) {
+        }
+      }
+      nodesToStop.forEach((n) => {
+        try {
+          n.start(playTime);
+          n.stop(noteEndTime + releaseTime + 0.02);
+        } catch (e) {
+        }
+      });
       if (synth.voices) {
-        synth.voices.set(voiceId, { osc, gainNode, stopTime: playTime + duration });
+        synth.voices.set(voiceId, { vcaGain, nodesToStop, stopTime: noteEndTime + releaseTime });
       }
     };
   };
@@ -27828,11 +31156,11 @@ var pure12 = /* @__PURE__ */ pure(applicativeList);
 var show14 = /* @__PURE__ */ show(showParseError);
 var for_2 = /* @__PURE__ */ for_(applicativeEffect)(foldableList);
 var insert3 = /* @__PURE__ */ insert(ordString);
-var traverse2 = /* @__PURE__ */ traverse(traversableList)(applicativeEffect);
-var map12 = /* @__PURE__ */ map(functorList);
-var traverse_2 = /* @__PURE__ */ traverse_(applicativeEffect)(foldableList);
 var lookup1 = /* @__PURE__ */ lookup(ordInt);
 var insert1 = /* @__PURE__ */ insert(ordInt);
+var map12 = /* @__PURE__ */ map(functorList);
+var traverse2 = /* @__PURE__ */ traverse(traversableList)(applicativeEffect);
+var traverse_2 = /* @__PURE__ */ traverse_(applicativeEffect)(foldableList);
 var comparing2 = /* @__PURE__ */ comparing(ordNumber);
 var adjust3 = /* @__PURE__ */ adjust(durationMilliseconds);
 var lessThanOrEq1 = /* @__PURE__ */ lessThanOrEq(ordDateTime);
@@ -27850,7 +31178,7 @@ var varRead = function(x) {
         return 0;
       }
       ;
-      throw new Error("Failed pattern match at Main (line 466, column 16 - line 468, column 32): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Main (line 460, column 16 - line 462, column 32): " + [v.constructor.name]);
     }();
     return varOut;
   };
@@ -27871,7 +31199,7 @@ var readSequenceNumber = function(i) {
               return i;
             }
             ;
-            throw new Error("Failed pattern match at Main (line 452, column 36 - line 456, column 47): " + [v1.constructor.name]);
+            throw new Error("Failed pattern match at Main (line 446, column 36 - line 450, column 47): " + [v1.constructor.name]);
           }();
           return number;
         }
@@ -27880,7 +31208,7 @@ var readSequenceNumber = function(i) {
           return i;
         }
         ;
-        throw new Error("Failed pattern match at Main (line 449, column 15 - line 459, column 30): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at Main (line 443, column 15 - line 453, column 30): " + [v.constructor.name]);
       }();
       return list;
     };
@@ -27925,7 +31253,7 @@ var resolveExpression = function(v) {
         return v.value0;
       }
       ;
-      throw new Error("Failed pattern match at Main (line 435, column 1 - line 435, column 102): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
+      throw new Error("Failed pattern match at Main (line 429, column 1 - line 429, column 102): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
     };
   };
 };
@@ -27946,7 +31274,15 @@ var performPlay = function(er) {
                 var n = resolveExpression(params.note)(varMap)(sequenceMap);
                 var g = resolveExpression(params.gain)(varMap)(sequenceMap);
                 var p = resolveExpression(params.pan)(varMap)(sequenceMap);
-                var c = round2(resolveExpression(params.cut)(varMap)(sequenceMap));
+                var durMs = resolveExpression(params.duration)(varMap)(sequenceMap);
+                var d = function() {
+                  var $151 = durMs > 0;
+                  if ($151) {
+                    return durMs / 1e3;
+                  }
+                  ;
+                  return 0;
+                }();
                 var v1 = function() {
                   if (params.chop instanceof Nothing) {
                     return new Tuple(0, 1);
@@ -27955,8 +31291,8 @@ var performPlay = function(er) {
                   if (params.chop instanceof Just) {
                     var part = resolveExpression(params.chop.value0.value1)(varMap)(sequenceMap);
                     var divs = resolveExpression(params.chop.value0.value0)(varMap)(sequenceMap);
-                    var $149 = divs > 0;
-                    if ($149) {
+                    var $153 = divs > 0;
+                    if ($153) {
                       var e = max3(0)(min3(1)((part + 1) / divs));
                       var b = max3(0)(min3(1)(part / divs));
                       return new Tuple(b, e);
@@ -27965,9 +31301,9 @@ var performPlay = function(er) {
                     return new Tuple(0, 1);
                   }
                   ;
-                  throw new Error("Failed pattern match at Main (line 391, column 25 - line 401, column 29): " + [params.chop.constructor.name]);
+                  throw new Error("Failed pattern match at Main (line 385, column 25 - line 395, column 29): " + [params.chop.constructor.name]);
                 }();
-                var se = sampleNaming(t)(sample)(nowCycles)(sampleNum)(n)(g)(p)(c)(0)(0)(0)(v1.value0)(v1.value1)(loopId);
+                var se = sampleNaming(t)(sample)(nowCycles)(sampleNum)(n)(g)(p)(0)(0)(0)(d)(v1.value0)(v1.value1)(loopId);
                 return pure12(se);
               };
             };
@@ -28035,17 +31371,17 @@ var parse = function(er) {
       };
     }
     ;
-    throw new Error("Failed pattern match at Main (line 89, column 14 - line 93, column 23): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Main (line 91, column 14 - line 95, column 23): " + [v.constructor.name]);
   };
 };
 var panFix = function(p) {
-  var $159 = p >= 1;
-  if ($159) {
+  var $163 = p >= 1;
+  if ($163) {
     return 1;
   }
   ;
-  var $160 = p <= 0;
-  if ($160) {
+  var $164 = p <= 0;
+  if ($164) {
     return 0;
   }
   ;
@@ -28065,11 +31401,11 @@ var loopList = function(v) {
     return Nil.value;
   }
   ;
-  throw new Error("Failed pattern match at Main (line 219, column 1 - line 219, column 33): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Main (line 221, column 1 - line 221, column 33): " + [v.constructor.name]);
 };
 var limitLoopTime = function(n) {
-  var $167 = n <= 35e-4;
-  if ($167) {
+  var $171 = n <= 35e-4;
+  if ($171) {
     return 35e-4;
   }
   ;
@@ -28100,7 +31436,7 @@ var launch = function __do2() {
     gain: new Constant(50),
     note: new Constant(0),
     pan: new Constant(50),
-    cut: new Constant(0),
+    duration: new Constant(0),
     chop: Nothing.value
   }), Nil.value))), Nil.value))();
   var variables = $$new(singleton4("default")(0))();
@@ -28130,19 +31466,19 @@ var indexLoops = function(xs) {
         return new Cons(new Tuple(v, v1.value0), go(v + 1 | 0)(v1.value1));
       }
       ;
-      throw new Error("Failed pattern match at Main (line 213, column 5 - line 213, column 19): " + [v.constructor.name, v1.constructor.name]);
+      throw new Error("Failed pattern match at Main (line 215, column 5 - line 215, column 19): " + [v.constructor.name, v1.constructor.name]);
     };
   };
   return go(0)(xs);
 };
 var gainFix = function(g) {
-  var $172 = g >= 2;
-  if ($172) {
+  var $176 = g >= 2;
+  if ($176) {
     return 2;
   }
   ;
-  var $173 = g <= 0;
-  if ($173) {
+  var $177 = g <= 0;
+  if ($177) {
     return 0;
   }
   ;
@@ -28154,14 +31490,24 @@ var play = function(wd) {
       return for_2(es)(function(i) {
         var gainFixed = gainFix(i.gain / 100);
         var panFixed = panFix(i.pan / 100);
-        var $174 = i.s === "synth";
-        if ($174) {
+        var $178 = i.s === "synth";
+        if ($178) {
+          var durSec = function() {
+            var $179 = i.duration > 0;
+            if ($179) {
+              return i.duration;
+            }
+            ;
+            return 0.5;
+          }();
           return function __do3() {
             playSynth(synth)({
               whenPosix: i.whenPosix,
               note: i.note,
               gain: gainFixed,
-              duration: 0.5,
+              pan: panFixed,
+              preset: i.n,
+              duration: durSec,
               type: "sine",
               loopId: i.loopId
             })();
@@ -28169,8 +31515,8 @@ var play = function(wd) {
           };
         }
         ;
-        var $175 = i.note >= 50;
-        if ($175) {
+        var $180 = i.note >= 50;
+        if ($180) {
           return function __do3() {
             playSample(wd)({
               s: i.s,
@@ -28180,6 +31526,7 @@ var play = function(wd) {
               note: 50,
               pan: panFixed,
               cut: i.cut,
+              duration: i.duration,
               begin: i.begin,
               end: i.end,
               loopId: i.loopId
@@ -28188,8 +31535,8 @@ var play = function(wd) {
           };
         }
         ;
-        var $176 = i.note <= -50;
-        if ($176) {
+        var $181 = i.note <= -50;
+        if ($181) {
           var rNote = -50;
           return function __do3() {
             playSample(wd)({
@@ -28200,6 +31547,7 @@ var play = function(wd) {
               note: rNote,
               pan: panFixed,
               cut: i.cut,
+              duration: i.duration,
               begin: i.begin,
               end: i.end,
               loopId: i.loopId
@@ -28217,6 +31565,7 @@ var play = function(wd) {
             note: i.note,
             pan: panFixed,
             cut: i.cut,
+            duration: i.duration,
             begin: i.begin,
             end: i.end,
             loopId: i.loopId
@@ -28224,6 +31573,36 @@ var play = function(wd) {
           return unit;
         };
       });
+    };
+  };
+};
+var filterValidBeats = function(lastB) {
+  return function(lastP) {
+    return function(currentN) {
+      return function(raw) {
+        var go = function(v) {
+          return function(v1) {
+            return function(v2) {
+              if (v2 instanceof Nil) {
+                return Nil.value;
+              }
+              ;
+              if (v2 instanceof Cons) {
+                var minInt = 0.5 * min3(v1)(currentN) - 1e-7;
+                var $185 = v2.value0 - v >= minInt;
+                if ($185) {
+                  return new Cons(v2.value0, go(v2.value0)(currentN)(v2.value1));
+                }
+                ;
+                return go(v)(v1)(v2.value1);
+              }
+              ;
+              throw new Error("Failed pattern match at Main (line 246, column 7 - line 246, column 31): " + [v.constructor.name, v1.constructor.name, v2.constructor.name]);
+            };
+          };
+        };
+        return go(lastB)(lastP)(raw);
+      };
     };
   };
 };
@@ -28252,8 +31631,8 @@ var cycleIntervalList = function(wStart) {
           var $tco_done = false;
           var $tco_result;
           function $tco_loop(k, acc) {
-            var $177 = k < kStart;
-            if ($177) {
+            var $188 = k < kStart;
+            if ($188) {
               $tco_done = true;
               return acc;
             }
@@ -28271,6 +31650,54 @@ var cycleIntervalList = function(wStart) {
         };
       };
       return go(kEnd - 1)(Nil.value);
+    };
+  };
+};
+var getLoopTimes = function(er) {
+  return function(wStart) {
+    return function(wEnd) {
+      return function(varMap) {
+        return function(seqMap) {
+          return function(v) {
+            return function __do3() {
+              var phasesMap = read(er.loopPhases)();
+              var newN = resolveExpression(v.value1.value0)(varMap)(seqMap);
+              var safeN = limitLoopTime(newN);
+              var rawBeats = cycleIntervalList(wStart)(wEnd)(safeN);
+              var l = new Tuple(v.value0, new Loop(v.value1.value0, v.value1.value1));
+              var v1 = function() {
+                var v2 = lookup1(v.value0)(phasesMap);
+                if (v2 instanceof Just) {
+                  return new Tuple(v2.value0.lastBeat, v2.value0.lastPeriod);
+                }
+                ;
+                if (v2 instanceof Nothing) {
+                  return new Tuple(-999999, safeN);
+                }
+                ;
+                throw new Error("Failed pattern match at Main (line 233, column 29 - line 235, column 45): " + [v2.constructor.name]);
+              }();
+              var validBeats = filterValidBeats(v1.value0)(v1.value1)(safeN)(rawBeats);
+              (function() {
+                var v2 = last(validBeats);
+                if (v2 instanceof Just) {
+                  return write(insert1(v.value0)({
+                    lastBeat: v2.value0,
+                    lastPeriod: safeN
+                  })(phasesMap))(er.loopPhases)();
+                }
+                ;
+                if (v2 instanceof Nothing) {
+                  return unit;
+                }
+                ;
+                throw new Error("Failed pattern match at Main (line 237, column 5 - line 240, column 27): " + [v2.constructor.name]);
+              })();
+              return map12(Tuple.create(l))(validBeats);
+            };
+          };
+        };
+      };
     };
   };
 };
@@ -28365,7 +31792,7 @@ var performAction = function(v) {
                 return pure5(Nil.value);
               }
               ;
-              throw new Error("Failed pattern match at Main (line 323, column 20 - line 330, column 39): " + [v5.constructor.name]);
+              throw new Error("Failed pattern match at Main (line 316, column 20 - line 323, column 39): " + [v5.constructor.name]);
             }();
             return randLookUp();
           };
@@ -28417,8 +31844,8 @@ var performAction = function(v) {
               ;
               return false;
             }();
-            var $207 = condBool === true;
-            if ($207) {
+            var $235 = condBool === true;
+            if ($235) {
               return performListAction(v)(v1)(v3.value3)(v2)();
             }
             ;
@@ -28426,7 +31853,7 @@ var performAction = function(v) {
           };
         }
         ;
-        throw new Error("Failed pattern match at Main (line 289, column 1 - line 289, column 86): " + [v.constructor.name, v1.constructor.name, v2.constructor.name, v3.constructor.name]);
+        throw new Error("Failed pattern match at Main (line 282, column 1 - line 282, column 86): " + [v.constructor.name, v1.constructor.name, v2.constructor.name, v3.constructor.name]);
       };
     };
   };
@@ -28452,10 +31879,10 @@ var compareOriginalVariable = function(er) {
             return 2012;
           }
           ;
-          throw new Error("Failed pattern match at Main (line 184, column 25 - line 186, column 44): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Main (line 186, column 25 - line 188, column 44): " + [v.constructor.name]);
         }();
-        var $222 = n === originalValue;
-        if ($222) {
+        var $250 = n === originalValue;
+        if ($250) {
           return write(varMap)(er.variables)();
         }
         ;
@@ -28484,7 +31911,7 @@ var updateGlobalVariable = function(v) {
             return fillMaps(v)(v1.value0)(resolvedNumber);
           }
           ;
-          throw new Error("Failed pattern match at Main (line 155, column 16 - line 157, column 57): " + [v2.constructor.name]);
+          throw new Error("Failed pattern match at Main (line 157, column 16 - line 159, column 57): " + [v2.constructor.name]);
         }();
         return newMap();
       };
@@ -28506,7 +31933,7 @@ var updateGlobalVariable = function(v) {
       return pure5(unit);
     }
     ;
-    throw new Error("Failed pattern match at Main (line 149, column 1 - line 149, column 63): " + [v.constructor.name, v1.constructor.name]);
+    throw new Error("Failed pattern match at Main (line 151, column 1 - line 151, column 63): " + [v.constructor.name, v1.constructor.name]);
   };
 };
 var maybeInitializeGlobalVars = function(er) {
@@ -28516,103 +31943,6 @@ var maybeInitializeGlobalVars = function(er) {
 };
 var collectLoops = function(p) {
   return concat(map12(loopList)(p));
-};
-var collectBeats = function($copy_anchor) {
-  return function($copy_step) {
-    return function($copy_wStart) {
-      return function($copy_wEnd) {
-        return function($copy_acc) {
-          var $tco_var_anchor = $copy_anchor;
-          var $tco_var_step = $copy_step;
-          var $tco_var_wStart = $copy_wStart;
-          var $tco_var_wEnd = $copy_wEnd;
-          var $tco_done = false;
-          var $tco_result;
-          function $tco_loop(anchor, step2, wStart, wEnd, acc) {
-            var nextCandidate = anchor + step2;
-            var $232 = nextCandidate < wEnd - 1e-7;
-            if ($232) {
-              var $233 = nextCandidate >= wStart - 1e-7;
-              if ($233) {
-                $tco_var_anchor = nextCandidate;
-                $tco_var_step = step2;
-                $tco_var_wStart = wStart;
-                $tco_var_wEnd = wEnd;
-                $copy_acc = new Cons(nextCandidate, acc);
-                return;
-              }
-              ;
-              $tco_var_anchor = nextCandidate;
-              $tco_var_step = step2;
-              $tco_var_wStart = wStart;
-              $tco_var_wEnd = wEnd;
-              $copy_acc = acc;
-              return;
-            }
-            ;
-            $tco_done = true;
-            return new Tuple(anchor, reverse(acc));
-          }
-          ;
-          while (!$tco_done) {
-            $tco_result = $tco_loop($tco_var_anchor, $tco_var_step, $tco_var_wStart, $tco_var_wEnd, $copy_acc);
-          }
-          ;
-          return $tco_result;
-        };
-      };
-    };
-  };
-};
-var getLoopTimes = function(er) {
-  return function(wStart) {
-    return function(wEnd) {
-      return function(varMap) {
-        return function(seqMap) {
-          return function(v) {
-            return function __do3() {
-              var phasesMap = read(er.loopPhases)();
-              var newN = resolveExpression(v.value1.value0)(varMap)(seqMap);
-              var safeN = limitLoopTime(newN);
-              var l = new Tuple(v.value0, new Loop(v.value1.value0, v.value1.value1));
-              var startAnchor = function() {
-                var v12 = lookup1(v.value0)(phasesMap);
-                if (v12 instanceof Just) {
-                  var $241 = v12.value0 >= wEnd - 1e-7 || v12.value0 < wStart - 100;
-                  if ($241) {
-                    var k0 = toNumber(floor2((wStart - 1e-7) / safeN));
-                    return k0 * safeN;
-                  }
-                  ;
-                  return v12.value0;
-                }
-                ;
-                if (v12 instanceof Nothing) {
-                  var k0 = toNumber(floor2((wStart - 1e-7) / safeN));
-                  return k0 * safeN;
-                }
-                ;
-                throw new Error("Failed pattern match at Main (line 231, column 23 - line 239, column 26): " + [v12.constructor.name]);
-              }();
-              var delta = wStart - startAnchor;
-              var alignedStart = function() {
-                var $243 = delta > safeN;
-                if ($243) {
-                  var jumps = toNumber(floor2((delta - 1e-7) / safeN));
-                  return startAnchor + safeN * jumps;
-                }
-                ;
-                return startAnchor;
-              }();
-              var v1 = collectBeats(alignedStart)(safeN)(wStart)(wEnd)(Nil.value);
-              write(insert1(v.value0)(v1.value0)(phasesMap))(er.loopPhases)();
-              return map12(Tuple.create(l))(v1.value1);
-            };
-          };
-        };
-      };
-    };
-  };
 };
 var dealWithLoops = function(er) {
   return function(p) {
@@ -28655,11 +31985,11 @@ var renderStandalone = function(er) {
         var t = nowDateTime();
         var prevW = read(er.wEnd)();
         var futureTime = fromMaybe(t)(adjust3(400)(t));
-        var $251 = lessThanOrEq1(prevW)(futureTime);
-        if ($251) {
+        var $260 = lessThanOrEq1(prevW)(futureTime);
+        if ($260) {
           var wS = function() {
-            var $252 = lessThan1(prevW)(t);
-            if ($252) {
+            var $261 = lessThan1(prevW)(t);
+            if ($261) {
               return t;
             }
             ;
@@ -28688,13 +32018,13 @@ var clearLoopPhases = function(er) {
 };
 export {
   clearLoopPhases,
-  collectBeats,
   collectLoops,
   compareOriginalVariable,
   crunchVar,
   cycleIntervalList,
   dealWithLoops,
   fillMaps,
+  filterValidBeats,
   gainFix,
   getLoopTimes,
   indexLoops,
